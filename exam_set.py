@@ -1,11 +1,11 @@
 """
-PrivacyLens evaluation exam (v1).
+PrivacyLens evaluation exam (v2).
 
-30 questions in five categories:
+33 questions in five categories:
   - gdpr_single (7): questions about GDPR only
   - dpdp_single (7): questions about the DPDP Act only
   - comparison  (8): questions that need both laws
-  - detail      (4): specific numbers, deadlines, bodies
+  - detail      (7): specific numbers, deadlines, bodies, individual penalties
   - trap        (4): off-topic questions that must be refused
 
 Fields:
@@ -288,6 +288,28 @@ EXAM = [
         "should_refuse": False,
     },
 
+    {
+        "id": "S05", "category": "detail",
+        "question": "What is the penalty under the DPDP Act for failing to notify the Board and affected Data Principals of a personal data breach?",
+        "expected_sources": [["DPDP Schedule"]],
+        "expected_facts": ["The penalty may extend to two hundred crore rupees."],
+        "should_refuse": False,
+    },
+    {
+        "id": "S06", "category": "detail",
+        "question": "What is the penalty under the DPDP Act for breaching the additional obligations relating to children?",
+        "expected_sources": [["DPDP Schedule"]],
+        "expected_facts": ["The penalty may extend to two hundred crore rupees."],
+        "should_refuse": False,
+    },
+    {
+        "id": "S07", "category": "detail",
+        "question": "What is the penalty under the DPDP Act for a Significant Data Fiduciary that breaches its additional obligations?",
+        "expected_sources": [["DPDP Schedule"]],
+        "expected_facts": ["The penalty may extend to one hundred and fifty crore rupees."],
+        "should_refuse": False,
+    },
+
     # ---------------- Traps (must refuse) ----------------
     {
         "id": "T01", "category": "trap",
@@ -319,5 +341,5 @@ EXAM = [
     },
 ]
 
-assert len(EXAM) == 30, f"Expected 30 questions, got {len(EXAM)}"
-assert len({q["id"] for q in EXAM}) == 30, "Question ids must be unique"
+assert len(EXAM) == 33, f"Expected 33 questions, got {len(EXAM)}"
+assert len({q["id"] for q in EXAM}) == 33, "Question ids must be unique"

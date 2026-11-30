@@ -3,4 +3,4 @@ env:
   - name: SERVING_ENDPOINT
     value: "privacylens-api"
   - name: MODEL_VERSION
-    value: "3"
+    value: "4"

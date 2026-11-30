@@ -7,24 +7,30 @@ from retrieval import retrieve_context
 
 LLM = "databricks-meta-llama-3-3-70b-instruct"
 
+
 def short_cite(h):
     if h["section_num"] == "Schedule":
         return f"{h['law']} Schedule"
     unit = "Article" if h["law"] == "GDPR" else "Section"
     return f"{h['law']} {unit} {h['section_num']}"
 
+
 def build_context(hits):
     return "\n\n---\n\n".join(f"[{short_cite(h)}]\n{h['chunk_text']}" for h in hits)
 
+
 @mlflow.trace(span_type="RETRIEVER")
-def traced_retrieve(question, law=None):
-    return retrieve_context(question, law)
+def traced_retrieve(question, law=None, expand=False):
+    return retrieve_context(question, law, expand=expand)
+
 
 class PrivacyLensModel(PythonModel):
     def load_context(self, context):
         self.deploy = get_deploy_client("databricks")
-        # The prompt text is pinned into the model when it is logged
+        # Pinned into the model when it is logged
         self.system_prompt = context.model_config["system_prompt"]
+        # Experiment switch; older model versions don't have it, so default to False
+        self.expand = bool(context.model_config.get("expand_sections", False))
 
     @mlflow.trace(span_type="LLM")
     def _call_llm(self, messages):
@@ -44,7 +50,7 @@ class PrivacyLensModel(PythonModel):
             question = r["question"]
             law = r.get("law")
             law = law if isinstance(law, str) and law else None
-            hits = traced_retrieve(question, law)
+            hits = traced_retrieve(question, law, self.expand)
             messages = [
                 {"role": "system", "content": self.system_prompt},
                 {"role": "user", "content": f"Context:\n{build_context(hits)}\n\nQuestion: {question}"},
@@ -54,5 +60,6 @@ class PrivacyLensModel(PythonModel):
                 "sources": "; ".join(sorted({short_cite(h) for h in hits})),
             })
         return pd.DataFrame(outputs)
+
 
 set_model(PrivacyLensModel())
